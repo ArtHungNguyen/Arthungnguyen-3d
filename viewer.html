@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ArtHungNguyen 3D – ArtHungNguyen 3D</title>
+<link rel="icon" type="image/png" href="./assets/logo.png">
+<style>
+:root{
+  --canvas-bg:#DCDFE4;
+  --ui-bg:#FFFFFF;
+  --ui-soft:#F4F5F7;
+  --border:#DDE1E7;
+  --text:#1F2430;
+  --muted:#636B78;
+  --brand:#1A1D24;
+  --gold:#C89216;
+  --gold-bright:#F2C14E;
+  --red:#BE1E2D;
+  --red-soft:#FDF2F3;
+  --green:#008744;
+  --green-bright:#00A651;
+}
+body.dark-canvas{
+  --canvas-bg:#14161B;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--canvas-bg);color:var(--text);font:13px/1.4 "Segoe UI",system-ui,Arial,sans-serif}
+
+/* Top Header */
+.topbar{
+  position:fixed;top:0;left:0;right:0;height:66px;z-index:30;
+  background:var(--ui-bg);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:12px
+}
+.brand-box{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-box img{width:44px;height:44px;border-radius:9px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.brand-text{min-width:0}
+.doc-title{font-size:15.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub b{color:#A16F07}
+.status-line{font-size:11.5px;color:var(--muted)}
+.top-actions{display:flex;align-items:center;gap:8px;position:relative;flex:none}
+.menu-btn{
+  border:1px solid var(--border);background:var(--ui-bg);color:var(--text);
+  border-radius:8px;padding:6px 11px;font:600 12.5px inherit;cursor:pointer
+}
+.menu-btn:hover{border-color:var(--gold)}
+.dropdown{
+  position:absolute;top:42px;right:0;width:210px;background:var(--ui-bg);
+  border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.16);
+  padding:5px;z-index:40
+}
+.dropdown button{
+  display:block;width:100%;text-align:left;border:none;background:transparent;
+  padding:8px 10px;border-radius:7px;font:600 12.5px inherit;color:var(--text);cursor:pointer
+}
+.dropdown button:hover{background:var(--ui-soft);color:#A16F07}
+
+/* Layout */
+.workspace{position:fixed;top:66px;left:0;right:0;bottom:86px;display:flex}
+.sidebar{
+  width:270px;flex:none;background:var(--ui-bg);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;z-index:22;overflow:hidden
+}
+.sb-hd{padding:10px 12px 6px}
+.sb-kicker{font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.sb-title{font-size:15px;font-weight:700;margin:2px 0 6px}
+.sb-tabs{display:flex;gap:6px;margin-bottom:8px}
+.sb-tab{
+  flex:1;padding:5px 6px;border-radius:7px;border:1px solid var(--border);
+  background:var(--ui-soft);color:var(--muted);font:600 12px inherit;cursor:pointer
+}
+.sb-tab.active{background:#FFF8E6;border-color:var(--gold);color:#8C5D00}
+.sb-search{
+  width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:8px;
+  font:13px inherit;outline:none;background:var(--ui-bg);color:var(--text)
+}
+.sb-search:focus{border-color:var(--gold)}
+.sb-sub{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px}
+
+/* Pinned Selected Card */
+.sel-card{
+  margin:4px 10px 6px;border:1.5px solid var(--red);background:var(--red-soft);
+  border-radius:10px;padding:9px 10px;flex:none;max-height:255px;overflow-y:auto
+}
+.sel-head{display:flex;align-items:flex-start;gap:7px}
+.tem-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:24px;height:22px;padding:0 5px;border-radius:6px;
+  background:#EEF0F3;color:var(--text);font:700 11.5px inherit;flex:none
+}
+.tem-badge.red{background:var(--red);color:#fff}
+.sel-name{font-weight:700;font-size:13px;line-height:1.25}
+.sel-dims{font-size:11.5px;color:var(--muted);margin-top:3px}
+.cat-pill{
+  display:inline-block;margin-top:4px;font-size:11px;font-weight:600;
+  background:#FFF3D6;color:#8A5A00;border:1px solid #F0D28A;
+  border-radius:999px;padding:1px 8px;cursor:pointer
+}
+.eb-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+.eb-svg{width:84px;height:52px;flex:none;background:#fff;border-radius:6px;padding:3px;border:1px solid #E5E7EB}
+.eb-text{font-size:11.5px;line-height:1.35;color:var(--text)}
+.eb-text b{color:var(--red)}
+.conn-wrap{margin-top:7px;padding-top:6px;border-top:1px dashed rgba(190,30,45,.25)}
+.conn-title{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.conn-chips{display:flex;flex-wrap:wrap;gap:4px}
+.conn-chip{
+  font-size:11px;padding:2px 7px;border-radius:6px;border:1px solid #D5DAE2;
+  background:#fff;color:var(--text);cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.conn-chip:hover{border-color:var(--red);color:var(--red)}
+
+/* List */
+.sb-list{flex:1;overflow-y:auto;padding:4px 10px 8px}
+.part-row{
+  display:flex;align-items:flex-start;gap:8px;padding:7px 8px;
+  border-radius:8px;cursor:pointer;border:1px solid transparent;margin-bottom:3px
+}
+.part-row:hover{background:var(--ui-soft)}
+.part-row.sel{background:var(--red-soft);border-color:rgba(190,30,45,.45)}
+.part-row.is-hidden{opacity:.42}
+.part-info{min-width:0;flex:1}
+.part-title{font-weight:600;font-size:12.5px;word-break:break-word}
+.part-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.cat-group{border:1px solid var(--border);border-radius:9px;margin-bottom:6px;overflow:hidden;background:var(--ui-bg)}
+.cat-hd{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:8px 9px;background:var(--ui-soft);cursor:pointer;font-weight:700;font-size:12.5px
+}
+.cat-iso{
+  border:1px solid var(--gold);background:#FFF8E6;color:#8A5A00;
+  border-radius:6px;padding:2px 7px;font-size:11px;font-weight:600;cursor:pointer;flex:none
+}
+.sb-foot{
+  padding:6px 10px;border-top:1px solid var(--border);font-size:10.5px;color:var(--muted);
+  background:var(--ui-soft)
+}
+
+/* 3D Viewport */
+.viewport{position:relative;flex:1;min-width:0;height:100%;overflow:hidden}
+#canvasWrap{position:absolute;inset:0}
+.labels-overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+.pin-badge{
+  position:absolute;transform:translate(-50%,-50%);
+  background:rgba(20,22,29,.88);color:#F2C14E;border:1px solid #F2C14E;
+  border-radius:5px;padding:1px 5px;font:700 10.5px/1.2 inherit;white-space:nowrap
+}
+.pin-badge.sel{background:var(--red);color:#fff;border-color:#fff}
+.measure-badge{
+  position:absolute;transform:translate(-50%,-50%);
+  background:#1F2430;color:#F2C14E;border:1.5px solid #F2C14E;
+  border-radius:999px;padding:3px 9px;font:700 12px/1.2 inherit;box-shadow:0 3px 10px rgba(0,0,0,.28)
+}
+.explode-float{
+  position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:15;
+  background:rgba(255,255,255,.95);border:1px solid var(--border);border-radius:999px;
+  padding:6px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.15);
+  font-size:12px;font-weight:600
+}
+.explode-float input{width:140px;accent-color:var(--green-bright)}
+.mode-hint{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:15;
+  background:rgba(20,22,29,.86);color:#FCE7A8;border:1px solid rgba(242,193,78,.5);
+  border-radius:999px;padding:5px 14px;font-size:12px;font-weight:600;pointer-events:none
+}
+
+/* Bottom 2-Row Toolbar (16 tools) */
+.bottom-bar{
+  position:fixed;left:0;right:0;bottom:0;height:86px;z-index:28;
+  background:var(--ui-bg);border-top:1px solid var(--border);
+  padding:6px 10px;display:flex;flex-direction:column;justify-content:center;gap:5px
+}
+.tool-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tool-row::-webkit-scrollbar{display:none}
+.tbtn{
+  flex:1 0 auto;min-width:94px;height:33px;padding:0 10px;border-radius:8px;
+  border:1px solid var(--border);background:var(--ui-bg);color:var(--text);
+  font:600 12px inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  white-space:nowrap
+}
+.tbtn:hover{border-color:var(--gold)}
+.tbtn.on{background:var(--green);border-color:var(--green);color:#fff}
+.tbtn.warn.on{background:var(--red);border-color:var(--red);color:#fff}
+.tbtn.gold{background:linear-gradient(135deg,#F7D16D 0%,#D49B27 100%);border-color:#D49B27;color:#14120B;font-weight:700}
+
+/* BOM / Schedule Modal */
+.modal-bg{
+  position:fixed;inset:0;z-index:60;background:rgba(15,17,22,.65);
+  display:flex;align-items:center;justify-content:center;padding:16px
+}
+.modal{
+  background:#fff;color:#1F2430;border-radius:14px;width:100%;max-width:860px;
+  max-height:90vh;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 20px 50px rgba(0,0,0,.35)
+}
+.modal-hd{
+  padding:14px 18px;background:#161820;color:#fff;
+  display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.modal-hd h2{margin:0;font-size:16px;color:#F2C14E}
+.modal-bd{padding:16px 18px;overflow-y:auto;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.chip{background:#FFF8E6;border:1px solid #F0D28A;border-radius:999px;padding:4px 11px;font-size:12.5px}
+.bom-sec{margin-top:16px}
+.bom-sec h3{margin:0 0 6px;font-size:13.5px;color:#8C5D00;text-transform:uppercase;letter-spacing:.03em}
+table.bom{width:100%;border-collapse:collapse;font-size:12.5px}
+table.bom th{text-align:left;padding:7px 8px;background:#F4F5F7;border-bottom:1.5px solid #D5DAE2;font-size:11px;text-transform:uppercase;color:#555D6B}
+table.bom td{padding:7px 8px;border-bottom:1px solid #EBEEF2;vertical-align:top}
+table.bom td.r,table.bom th.r{text-align:right;white-space:nowrap}
+.modal-ft{padding:11px 18px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;background:#F9FAFB}
+
+/* Loader / Expired Overlay */
+.overlay{
+  position:fixed;inset:0;z-index:80;background:#0E0F12;color:#F3F4F6;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px
+}
+.overlay img{width:84px;height:84px;border-radius:18px;margin-bottom:14px}
+.overlay h2{margin:0 0 8px;color:#F2C14E;font-size:20px}
+.overlay p{margin:0;color:#9CA3AF;max-width:440px}
+.hide{display:none!important}
+
+@media (max-width:780px){
+  .sidebar{position:fixed;top:66px;left:0;bottom:86px;width:84vw;max-width:310px;box-shadow:6px 0 24px rgba(0,0,0,.22)}
+  .sidebar.mob-hide{display:none}
+}
+@media print{
+  .topbar,.workspace,.bottom-bar,.overlay{display:none!important}
+  .modal-bg{position:static;background:#fff;padding:0}
+  .modal{max-height:none;box-shadow:none}
+  .modal-ft,.no-print{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand-box">
+    <img src="./assets/logo.png" alt="ArtHungNguyen">
+    <div class="brand-text">
+      <div class="doc-title" id="docTitle">ArtHungNguyen 3D</div>
+      <div class="brand-sub">Bản vẽ lắp ráp 3D · <b>ArtHungNguyen</b></div>
+      <div class="status-line" id="statusLine">Đang tải thông tin bản vẽ…</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="menu-btn" id="btnQuickMenu" type="button">⋯ Góc nhìn &amp; Tùy chọn</button>
+    <div class="dropdown hide" id="quickMenu">
+      <button data-view="iso" type="button">Góc nhìn Phối cảnh 3D</button>
+      <button data-view="front" type="button">Mặt trước</button>
+      <button data-view="back" type="button">Mặt sau</button>
+      <button data-view="left" type="button">Mặt trái</button>
+      <button data-view="right" type="button">Mặt phải</button>
+      <button data-view="top" type="button">Mặt trên</button>
+      <button id="btnToggleCanvasBg" type="button">Đổi nền sáng / tối</button>
+      <button id="btnOpenBomFromMenu" type="button">Xem &amp; In Bảng kê PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="workspace">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-hd">
+      <div class="sb-kicker">DANH SÁCH CHI TIẾT</div>
+      <div class="sb-title">Tìm đúng tấm</div>
+      <div class="sb-tabs">
+        <button class="sb-tab active" id="tabPanels" type="button">Danh sách tấm</button>
+        <button class="sb-tab" id="tabCats" type="button">Hạng mục (0)</button>
+      </div>
+      <input class="sb-search" id="searchBox" type="text" placeholder="Gõ số tem hoặc tên tấm">
+      <div class="sb-sub">
+        <span id="filteredCount">0 tấm</span>
+        <span>Chạm để tìm vị trí</span>
+      </div>
+    </div>
+
+    <div class="sel-card hide" id="selCard"></div>
+    <div class="sb-list" id="sbList"></div>
+    <div class="sb-foot" id="sbFoot">* Số trong ô là số trên tem sản xuất</div>
+  </aside>
+
+  <main class="viewport">
+    <div id="canvasWrap"></div>
+    <div class="labels-overlay" id="labelsOverlay"></div>
+    <div class="mode-hint hide" id="modeHint"></div>
+    <div class="explode-float hide" id="explodeBar">
+      <span>Bung xưởng</span>
+      <input id="explodeRange" type="range" min="0" max="100" value="0">
+      <span id="explodeVal">0%</span>
+    </div>
+  </main>
+</div>
+
+<div class="bottom-bar">
+  <div class="tool-row">
+    <button class="tbtn" id="tFind" type="button">Tìm tấm</button>
+    <button class="tbtn" id="tPull" type="button">✋ Kéo</button>
+    <button class="tbtn" id="tHide" type="button">Ẩn tấm</button>
+    <button class="tbtn" id="tIsolate" type="button">Xem riêng</button>
+    <button class="tbtn" id="tMeasure" type="button">📏 Đo</button>
+    <button class="tbtn" id="tHideBack" type="button">Ẩn hậu</button>
+    <button class="tbtn" id="tHideDoor" type="button">Ẩn cánh</button>
+    <button class="tbtn" id="tExplode" type="button">📦 Xưởng</button>
+    <button class="tbtn on" id="tEdgeBand" type="button">Chỉ cạnh</button>
+  </div>
+  <div class="tool-row">
+    <button class="tbtn on" id="tConn" type="button">🔩 Liên kết</button>
+    <button class="tbtn" id="tXray" type="button">Trong suốt</button>
+    <button class="tbtn on" id="tColor" type="button">🎨 Màu</button>
+    <button class="tbtn warn" id="tBrush" type="button">Quét ẩn</button>
+    <button class="tbtn" id="tShowAll" type="button">Hiện tất cả</button>
+    <button class="tbtn" id="tReset" type="button">Về ban đầu</button>
+    <button class="tbtn gold" id="tBom" type="button">📋 Bảng kê</button>
+  </div>
+</div>
+
+<div class="modal-bg hide" id="bomModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2 id="bomTitle">Bảng kê chi tiết – ArtHungNguyen</h2>
+      <button class="menu-btn no-print" id="btnCloseBom" type="button">Đóng</button>
+    </div>
+    <div class="modal-bd" id="bomBody"></div>
+    <div class="modal-ft">
+      <button class="menu-btn" id="btnCsvBom" type="button">Tải file Excel (.csv)</button>
+      <button class="tbtn gold" style="flex:0 0 auto" id="btnPrintBom" type="button">In / Lưu PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="loaderOverlay">
+  <img src="./assets/logo.png" alt="ArtHungNguyen">
+  <h2 id="loaderTitle">ArtHungNguyen 3D</h2>
+  <p id="loaderMsg">Đang tải mô hình lắp ráp 3D…</p>
+</div>
+
+<script>
+const META = {};
+const GLB_BASE64 = "";
+const GLB_URL = "";
+const GH_CONFIG = {"owner":"ArtHungNguyen","repo":"Arthungnguyen-3d","branch":"main"};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function showOverlay(title, msg) {
+  $('loaderTitle').textContent = title;
+  $('loaderMsg').textContent = msg;
+  $('loaderOverlay').classList.remove('hide');
+}
+function hideOverlay() { $('loaderOverlay').classList.add('hide'); }
+
+let activeMeta = META || {};
+let expiresLabel = '';
+
+function applyMetaAndCheckExpiry(meta) {
+  if (!meta) return true;
+  activeMeta = meta;
+  if (meta.title) {
+    $('docTitle').textContent = meta.title;
+    document.title = meta.title + ' – ArtHungNguyen 3D';
+  }
+  if (meta.expiresAt) {
+    const expMs = Date.parse(meta.expiresAt);
+    const expText = new Date(expMs).toLocaleDateString('vi-VN');
+    if (!isNaN(expMs) && Date.now() > expMs) {
+      showOverlay(
+        'Bản vẽ đã hết hạn xem (30 ngày)',
+        'Bản vẽ "' + (meta.title || '') + '" đã quá hạn hiệu lực vào ngày ' + expText + '. Vui lòng liên hệ ArtHungNguyen để nhận bản vẽ mới.'
+      );
+      return false;
+    }
+    expiresLabel = ' · xem được đến ' + expText;
+  }
+  return true;
+}
+
+async function resolveSource() {
+  if (GH_CONFIG && GH_CONFIG.owner && GH_CONFIG.repo) {
+    const params = new URLSearchParams(window.location.search);
+    const id = (params.get('id') || '').trim();
+    if (!/^[a-zA-Z0-9_-]{4,64}$/.test(id)) {
+      showOverlay('Thiếu mã bản vẽ', 'Đường link xem bản vẽ 3D thiếu tham số ?id=... hoặc mã không hợp lệ.');
+      return null;
+    }
+    const branch = GH_CONFIG.branch || 'main';
+    const rawBase = 'https://raw.githubusercontent.com/' +
+      encodeURIComponent(GH_CONFIG.owner) + '/' +
+      encodeURIComponent(GH_CONFIG.repo) + '/' +
+      encodeURIComponent(branch) + '/models/' + encodeURIComponent(id);
+    const localBase = './models/' + encodeURIComponent(id);
+
+    let meta = null;
+    for (const metaUrl of [rawBase + '.json', localBase + '.json']) {
+      try {
+        const res = await fetch(metaUrl, { cache: 'no-store' });
+        if (res.ok) { meta = await res.json(); break; }
+      } catch (_) {}
+    }
+    if (!meta) {
+      showOverlay('Không tìm thấy bản vẽ', 'Bản vẽ không tồn tại hoặc đã tự động bị xóa sau 30 ngày.');
+      return null;
+    }
+    if (!applyMetaAndCheckExpiry(meta)) return null;
+    return { mode: 'urls', urls: [rawBase + '.glb', localBase + '.glb'] };
+  }
+
+  if (!applyMetaAndCheckExpiry(META)) return null;
+  if (GLB_URL && GLB_URL.indexOf('{{') === -1) return { mode: 'urls', urls: [GLB_URL] };
+  if (GLB_BASE64 && GLB_BASE64.indexOf('{{') === -1) return { mode: 'base64', base64: GLB_BASE64 };
+  showOverlay('Thiếu dữ liệu 3D', 'Không tìm thấy dữ liệu mô hình trong file.');
+  return null;
+}
+
+function loadScript(urls) {
+  return new Promise((resolve, reject) => {
+    let idx = 0;
+    function next() {
+      if (idx >= urls.length) return reject(new Error('Không tải được thư viện 3D (kiểm tra kết nối Internet).'));
+      const s = document.createElement('script');
+      s.src = urls[idx++];
+      s.onload = resolve;
+      s.onerror = next;
+      document.head.appendChild(s);
+    }
+    next();
+  });
+}
+
+async function bootThree() {
+  await loadScript([
+    'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+    'https://unpkg.com/three@0.128.0/build/three.min.js'
+  ]);
+  await loadScript([
+    'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js',
+    'https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js'
+  ]);
+  await loadScript([
+    'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js',
+    'https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js'
+  ]);
+}
+
+function base64ToArrayBuffer(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+async function startViewer() {
+  const src = await resolveSource();
+  if (!src) return;
+  await bootThree();
+
+  const wrap = $('canvasWrap');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xdcdfe4);
+
+  const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / Math.max(wrap.clientHeight, 1), 0.01, 250);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  wrap.appendChild(renderer.domElement);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.09;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x7c8391, 1.0));
+  const dir1 = new THREE.DirectionalLight(0xffffff, 0.72);
+  dir1.position.set(6, 12, 8);
+  scene.add(dir1);
+  const dir2 = new THREE.DirectionalLight(0xfff4d9, 0.36);
+  dir2.position.set(-7, -4, -6);
+  scene.add(dir2);
+
+  const panels = [];
+  const boardMeshes = [];
+  const edgeBandMeshes = [];
+  const labelObjects = [];
+  const hardwareObjects = [];
+  const jointMarkers = [];
+  const measureGroup = new THREE.Group();
+  scene.add(measureGroup);
+
+  let rootObj = null;
+  let modelCenter = new THREE.Vector3();
+  let modelRadius = 1.5;
+  let selectedPanel = null;
+  let sbTab = 'panels';
+
+  // Active tool flags
+  let pullMode = false;
+  let measureMode = false;
+  let hideBack = false;
+  let hideDoor = false;
+  let explodeMode = false;
+  let showEdgeBand = true;
+  let showConn = true;
+  let xrayMode = false;
+  let colorMode = true;
+  let brushMode = false;
+
+  const greenEdgeMat = new THREE.MeshBasicMaterial({ color: 0x00a651, side: THREE.DoubleSide });
+  const clayMat = new THREE.MeshStandardMaterial({
+    color: 0xe6e8ec, roughness: 0.75, metalness: 0.04, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
+  });
+  const selHighlightMat = new THREE.MeshStandardMaterial({
+    color: 0xe84855, emissive: 0x450912, roughness: 0.45, metalness: 0.1, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
+  });
+
+  function updateStatusLine() {
+    const vis = panels.filter((p) => !p.hidden).length;
+    $('statusLine').textContent = panels.length + ' tấm · ' + vis + ' đang hiện' + expiresLabel;
+  }
+
+  function formatEdgeBandInfo(eb, dims) {
+    const d0 = Math.round((eb && eb.len_mm) || dims[0] || 0);
+    const d1 = Math.round((eb && eb.wid_mm) || dims[1] || 0);
+    const top = !!(eb && eb.top);
+    const bot = !!(eb && eb.bottom);
+    const left = !!(eb && eb.left);
+    const right = !!(eb && eb.right);
+    const cnt = (top ? 1 : 0) + (bot ? 1 : 0) + (left ? 1 : 0) + (right ? 1 : 0);
+
+    const svg = `<svg class="eb-svg" viewBox="0 0 84 52" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="9" width="64" height="34" fill="#F9FAFB" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,2"/>
+      ${top   ? '<line x1="9" y1="9" x2="75" y2="9" stroke="#BE1E2D" stroke-width="3.5" stroke-linecap="round"/>' : ''}
+      ${bot   ? '<line x1="9" y1="43" x2="75" y2="43" stroke="#BE1E2D" stroke-width="3.5" stroke-linecap="round"/>' : ''}
+      ${left  ? '<line x1="10" y1="8" x2="10" y2="44" stroke="#BE1E2D" stroke-width="3.5" stroke-linecap="round"/>' : ''}
+      ${right ? '<line x1="74" y1="8" x2="74" y2="44" stroke="#BE1E2D" stroke-width="3.5" stroke-linecap="round"/>' : ''}
+    </svg>`;
+
+    if (cnt === 0) {
+      return { svg, html: '<b>Không dán chỉ cạnh</b>' };
+    }
+    const longCnt = (top ? 1 : 0) + (bot ? 1 : 0);
+    const shortCnt = (left ? 1 : 0) + (right ? 1 : 0);
+    const parts = [];
+    if (longCnt) parts.push(longCnt + ' cạnh dài ' + d0);
+    if (shortCnt) parts.push(shortCnt + ' cạnh ngắn ' + d1);
+    const matLine = eb && eb.mat ? '<br>Chỉ: ' + esc(eb.mat) : '';
+    return { svg, html: '<b>Dán chỉ ' + cnt + ' cạnh:</b> ' + parts.join(' + ') + matLine };
+  }
+
+  function applyMeshMaterials() {
+    boardMeshes.forEach((m) => {
+      const p = m.userData.panelRef;
+      const isSel = p && p === selectedPanel;
+      let mat = isSel ? selHighlightMat : (colorMode ? m.userData.origMat : clayMat);
+      if (!isSel && mat) {
+        if (m.userData.clonedMat) mat = m.userData.clonedMat;
+        mat.transparent = xrayMode ? true : m.userData.origTransp;
+        mat.opacity = xrayMode ? 0.25 : m.userData.origOpacity;
+        mat.depthWrite = !xrayMode;
+        mat.needsUpdate = true;
+      }
+      m.material = mat;
+    });
+
+    edgeBandMeshes.forEach((m) => {
+      const p = m.userData.panelRef;
+      const isSel = p && p === selectedPanel;
+      if (isSel) {
+        m.material = selHighlightMat;
+      } else if (showEdgeBand) {
+        m.material = greenEdgeMat;
+      } else {
+        m.material = colorMode ? m.userData.origMat : clayMat;
+      }
+    });
+  }
+
+  function computeNeighbors() {
+    const boxes = panels.map((p) => {
+      const b = new THREE.Box3().setFromObject(p.node);
+      return { panel: p, box: b };
+    });
+    const tol = 0.004; // ~4mm proximity tolerance
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i].box, b = boxes[j].box;
+        if (a.max.x + tol < b.min.x || b.max.x + tol < a.min.x) continue;
+        if (a.max.y + tol < b.min.y || b.max.y + tol < a.min.y) continue;
+        if (a.max.z + tol < b.min.z || b.max.z + tol < a.min.z) continue;
+
+        const ox = Math.min(a.max.x, b.max.x) - Math.max(a.min.x, b.min.x);
+        const oy = Math.min(a.max.y, b.max.y) - Math.max(a.min.y, b.min.y);
+        const oz = Math.min(a.max.z, b.max.z) - Math.max(a.min.z, b.min.z);
+        const spans = [ox, oy, oz].sort((u, v) => v - u);
+        // Must share meaningful contact along at least one axis (> 25mm)
+        if (spans[0] < 0.025) continue;
+
+        boxes[i].panel.neighbors.push(boxes[j].panel);
+        boxes[j].panel.neighbors.push(boxes[i].panel);
+
+        // Place subtle 3D joint dot at midpoint of contact
+        if (jointMarkers.length < 250) {
+          const jx = (Math.max(a.min.x, b.min.x) + Math.min(a.max.x, b.max.x)) * 0.5;
+          const jy = (Math.max(a.min.y, b.min.y) + Math.min(a.max.y, b.max.y)) * 0.5;
+          const jz = (Math.max(a.min.z, b.min.z) + Math.min(a.max.z, b.max.z)) * 0.5;
+          const dot = new THREE.Mesh(
+            new THREE.SphereGeometry(0.008, 8, 8),
+            new THREE.MeshBasicMaterial({ color: 0xe05a00 })
+          );
+          dot.position.set(jx, jy, jz);
+          scene.add(dot);
+          jointMarkers.push(dot);
+        }
+      }
+    }
+  }
+
+  function setupLoadedScene(gltf) {
+    rootObj = gltf.scene;
+    scene.add(rootObj);
+
+    const overallBox = new THREE.Box3().setFromObject(rootObj);
+    const sphere = new THREE.Sphere();
+    overallBox.getBoundingSphere(sphere);
+    modelCenter.copy(sphere.center);
+    modelRadius = Math.max(sphere.radius, 0.25);
+
+    const grid = new THREE.GridHelper(modelRadius * 3.2, 24, 0x9ca3af, 0xcbd0d8);
+    grid.position.set(modelCenter.x, overallBox.min.y - 0.002, modelCenter.z);
+    scene.add(grid);
+
+    rootObj.traverse((node) => {
+      const ex = node.userData || {};
+      if (ex.isPanel || (!node.parent?.userData?.isPanel && node.isMesh && !ex.isHardware && !ex.isLabelLines && !ex.isEdgeBand)) {
+        const pcenter = new THREE.Box3().setFromObject(node).getCenter(new THREE.Vector3());
+        const dir = pcenter.clone().sub(modelCenter);
+        if (dir.lengthSq() < 1e-6) dir.set(0, 1, 0);
+
+        const panel = {
+          node,
+          name: node.name || 'Chi tiết',
+          tem: ex.tem || (panels.length + 1),
+          has_tem: !!ex.has_tem,
+          category: ex.category || 'Chung',
+          panel_role: ex.panel_role || 'board',
+          dims_mm: Array.isArray(ex.dims_mm) ? ex.dims_mm : [0, 0, 0],
+          material: ex.material || 'Mặc định',
+          edge_band: ex.edge_band || {},
+          origPos: node.position.clone(),
+          pullVec: new THREE.Vector3(),
+          explodeDir: dir,
+          hidden: false,
+          neighbors: []
+        };
+        node.userData.panelRef = panel;
+        panels.push(panel);
+
+        node.traverse((ch) => {
+          const cex = ch.userData || {};
+          if (cex.isLabelLines) {
+            labelObjects.push(ch);
+          } else if (cex.isHardware) {
+            hardwareObjects.push(ch);
+          } else if (cex.isEdgeBand) {
+            ch.traverse((em) => {
+              if (em.isMesh) {
+                em.userData.panelRef = panel;
+                em.userData.origMat = em.material;
+                edgeBandMeshes.push(em);
+              }
+            });
+          } else if (ch.isMesh) {
+            ch.userData.panelRef = panel;
+            if (ch.material) {
+              const cloned = ch.material.clone();
+              cloned.polygonOffset = true;
+              cloned.polygonOffsetFactor = 1;
+              cloned.polygonOffsetUnits = 1;
+              ch.userData.origMat = cloned;
+              ch.userData.clonedMat = cloned;
+              ch.userData.origOpacity = cloned.opacity !== undefined ? cloned.opacity : 1;
+              ch.userData.origTransp = !!cloned.transparent;
+              ch.material = cloned;
+            }
+            boardMeshes.push(ch);
+            const egeo = new THREE.EdgesGeometry(ch.geometry, 25);
+            const eline = new THREE.LineSegments(egeo, new THREE.LineBasicMaterial({ color: 0x22262f, transparent: true, opacity: 0.72 }));
+            ch.add(eline);
+          }
+        });
+      } else if (ex.isLabelLines) {
+        labelObjects.push(node);
+      } else if (ex.isHardware) {
+        hardwareObjects.push(node);
+      }
+    });
+
+    panels.sort((a, b) => (a.tem - b.tem) || a.name.localeCompare(b.name));
+    computeNeighbors();
+    applyMeshMaterials();
+
+    const cats = new Set(panels.map((p) => p.category));
+    $('tabCats').textContent = 'Hạng mục (' + cats.size + ')';
+    const temCount = panels.filter((p) => p.has_tem).length;
+    $('sbFoot').textContent = '* Số trong ô là số trên tem sản xuất (' + temCount + '/' + panels.length + ' tấm có tem)';
+
+    updateStatusLine();
+    setCameraView('iso');
+    renderSidebar();
+    hideOverlay();
+  }
+
+  function setCameraView(view) {
+    const dist = modelRadius * 2.35;
+    const c = modelCenter;
+    let offset = new THREE.Vector3(1, 0.72, 1).normalize().multiplyScalar(dist);
+    if (view === 'front') offset = new THREE.Vector3(0, 0, dist);
+    else if (view === 'back') offset = new THREE.Vector3(0, 0, -dist);
+    else if (view === 'left') offset = new THREE.Vector3(-dist, 0, 0);
+    else if (view === 'right') offset = new THREE.Vector3(dist, 0, 0);
+    else if (view === 'top') offset = new THREE.Vector3(0, dist, 0.001);
+    camera.position.copy(c).add(offset);
+    controls.target.copy(c);
+    controls.update();
+  }
+
+  function focusPanelInCamera(panel) {
+    if (!panel) return;
+    const box = new THREE.Box3().setFromObject(panel.node);
+    const center = new THREE.Vector3();
+    box.getCenter(center);
+    controls.target.lerp(center, 0.85);
+    controls.update();
+  }
+
+  function applyTransforms() {
+    const k = explodeMode ? (+$('explodeRange').value / 100) * 1.15 : 0;
+    panels.forEach((p) => {
+      p.node.position.copy(p.origPos).addScaledVector(p.explodeDir, k).add(p.pullVec);
+    });
+  }
+
+  function selectPanel(panel, focusCam = false) {
+    selectedPanel = panel;
+    applyMeshMaterials();
+    renderSelectedCard();
+    if (focusCam && panel) focusPanelInCamera(panel);
+    highlightRows();
+  }
+
+  function renderSelectedCard() {
+    const card = $('selCard');
+    if (!selectedPanel) {
+      card.classList.add('hide');
+      return;
+    }
+    const p = selectedPanel;
+    const d = p.dims_mm;
+    const eb = formatEdgeBandInfo(p.edge_band, d);
+    const connHtml = p.neighbors.length
+      ? `<div class="conn-wrap">
+           <div class="conn-title">Liên kết trực tiếp (${p.neighbors.length} tấm giáp nối):</div>
+           <div class="conn-chips">${p.neighbors.slice(0, 12).map((n) =>
+             `<button class="conn-chip" data-tem="${n.tem}" type="button">[${n.tem}] ${esc(n.name)}</button>`
+           ).join('')}</div>
+         </div>`
+      : '';
+
+    card.innerHTML = `
+      <div class="sel-head">
+        <span class="tem-badge red">${p.tem}</span>
+        <div>
+          <div class="sel-name">${esc(p.name)}</div>
+          <div class="sel-dims">${d[0]} × ${d[1]} × ${d[2]} mm · ${esc(p.material)}</div>
+          <span class="cat-pill" id="selCatPill">Hạng mục: ${esc(p.category)}</span>
+        </div>
+      </div>
+      <div class="eb-row">
+        ${eb.svg}
+        <div class="eb-text">${eb.html}</div>
+      </div>
+      ${connHtml}
+    `;
+    card.classList.remove('hide');
+
+    $('selCatPill').onclick = () => isolateCategory(p.category);
+    card.querySelectorAll('.conn-chip').forEach((ch) => {
+      ch.onclick = () => {
+        const target = panels.find((x) => x.tem === +ch.dataset.tem);
+        if (target) {
+          if (target.hidden) { target.hidden = false; target.node.visible = true; updateStatusLine(); }
+          selectPanel(target, true);
+        }
+      };
+    });
+  }
+
+  function isolateCategory(catName) {
+    panels.forEach((p) => {
+      p.hidden = (p.category !== catName);
+      p.node.visible = !p.hidden;
+    });
+    updateStatusLine();
+    renderSidebar();
+  }
+
+  function highlightRows() {
+    $('sbList').querySelectorAll('.part-row').forEach((el) => {
+      const p = panels[+el.dataset.idx];
+      el.classList.toggle('sel', p === selectedPanel);
+      el.classList.toggle('is-hidden', !!(p && p.hidden));
+    });
+  }
+
+  function createPanelRow(p, idx) {
+    const row = document.createElement('div');
+    row.className = 'part-row' + (p === selectedPanel ? ' sel' : '') + (p.hidden ? ' is-hidden' : '');
+    row.dataset.idx = idx;
+    const d = p.dims_mm;
+    row.innerHTML = `
+      <span class="tem-badge ${p === selectedPanel ? 'red' : ''}">${p.tem}</span>
+      <div class="part-info">
+        <div class="part-title">${esc(p.name)}</div>
+        <div class="part-sub">${d[0]} × ${d[1]} × ${d[2]} · ${esc(p.material)}</div>
+      </div>
+    `;
+    row.onclick = () => {
+      if (p.hidden) { p.hidden = false; p.node.visible = true; updateStatusLine(); }
+      selectPanel(p, true);
+    };
+    return row;
+  }
+
+  function renderSidebar() {
+    const q = $('searchBox').value.trim().toLowerCase();
+    const list = $('sbList');
+    list.innerHTML = '';
+
+    const matched = [];
+    panels.forEach((p, idx) => {
+      const hay = (p.tem + ' ' + p.name + ' ' + p.category + ' ' + p.material + ' ' + p.dims_mm.join('x')).toLowerCase();
+      if (!q || hay.includes(q)) matched.push({ p, idx });
+    });
+    $('filteredCount').textContent = matched.length + ' tấm';
+
+    if (sbTab === 'panels') {
+      matched.forEach(({ p, idx }) => list.appendChild(createPanelRow(p, idx)));
+    } else {
+      const groups = new Map();
+      matched.forEach((item) => {
+        if (!groups.has(item.p.category)) groups.set(item.p.category, []);
+        groups.get(item.p.category).push(item);
+      });
+      groups.forEach((items, catName) => {
+        const box = document.createElement('div');
+        box.className = 'cat-group';
+        const hd = document.createElement('div');
+        hd.className = 'cat-hd';
+        hd.innerHTML = `<span>${esc(catName)} (${items.length} tấm)</span>`;
+        const iso = document.createElement('button');
+        iso.className = 'cat-iso';
+        iso.type = 'button';
+        iso.textContent = 'Xem riêng';
+        iso.onclick = (e) => { e.stopPropagation(); isolateCategory(catName); };
+        hd.appendChild(iso);
+
+        const body = document.createElement('div');
+        body.style.padding = '4px';
+        items.forEach(({ p, idx }) => body.appendChild(createPanelRow(p, idx)));
+        hd.onclick = () => body.classList.toggle('hide');
+
+        box.appendChild(hd);
+        box.appendChild(body);
+        list.appendChild(box);
+      });
+    }
+  }
+
+  // Raycasting + Pull + Brush Hide + Tape Measure
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let downPt = { x: 0, y: 0 };
+  let draggingPanel = null;
+  let dragLastScreen = { x: 0, y: 0 };
+  let dragDirWorld = new THREE.Vector3();
+  let isBrushing = false;
+  let measurePts = [];
+  let measureBadgeEl = null;
+
+  function raycastPanels(clientX, clientY) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(boardMeshes.concat(edgeBandMeshes), false).filter((h) => {
+      let o = h.object;
+      while (o) { if (!o.visible) return false; o = o.parent; }
+      return true;
+    });
+    return hits.length ? hits[0] : null;
+  }
+
+  function clearMeasure() {
+    measurePts = [];
+    while (measureGroup.children.length) measureGroup.remove(measureGroup.children[0]);
+    if (measureBadgeEl) { measureBadgeEl.remove(); measureBadgeEl = null; }
+  }
+
+  function setModeHint(msg) {
+    $('modeHint').textContent = msg || '';
+    $('modeHint').classList.toggle('hide', !msg);
+  }
+
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    downPt = { x: e.clientX, y: e.clientY };
+    if (brushMode) {
+      isBrushing = true;
+      controls.enabled = false;
+      const hit = raycastPanels(e.clientX, e.clientY);
+      if (hit && hit.object.userData.panelRef) {
+        const p = hit.object.userData.panelRef;
+        p.hidden = true; p.node.visible = false;
+        updateStatusLine(); highlightRows();
+      }
+      return;
+    }
+    if (pullMode) {
+      const hit = raycastPanels(e.clientX, e.clientY);
+      if (hit && hit.object.userData.panelRef) {
+        draggingPanel = hit.object.userData.panelRef;
+        controls.enabled = false;
+        dragLastScreen = { x: e.clientX, y: e.clientY };
+        dragDirWorld.copy(draggingPanel.explodeDir).normalize();
+        selectPanel(draggingPanel, false);
+      }
+    }
+  });
+
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    if (isBrushing) {
+      const hit = raycastPanels(e.clientX, e.clientY);
+      if (hit && hit.object.userData.panelRef && !hit.object.userData.panelRef.hidden) {
+        const p = hit.object.userData.panelRef;
+        p.hidden = true; p.node.visible = false;
+        updateStatusLine(); highlightRows();
+      }
+      return;
+    }
+    if (draggingPanel) {
+      const dx = e.clientX - dragLastScreen.x;
+      const dy = e.clientY - dragLastScreen.y;
+      dragLastScreen = { x: e.clientX, y: e.clientY };
+      const delta = (dx - dy) * (modelRadius * 0.004);
+      draggingPanel.pullVec.addScaledVector(dragDirWorld, delta);
+      applyTransforms();
+    }
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (isBrushing) { isBrushing = false; controls.enabled = true; return; }
+    if (draggingPanel) { draggingPanel = null; controls.enabled = true; return; }
+
+    if (e.target !== renderer.domElement) return;
+    const dx = e.clientX - downPt.x, dy = e.clientY - downPt.y;
+    if (dx * dx + dy * dy > 25) return;
+
+    const hit = raycastPanels(e.clientX, e.clientY);
+    if (measureMode) {
+      if (!hit) return;
+      if (measurePts.length >= 2) clearMeasure();
+      measurePts.push(hit.point.clone());
+      const dot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.012, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xf2c14e })
+      );
+      dot.position.copy(hit.point);
+      measureGroup.add(dot);
+      if (measurePts.length === 2) {
+        const lineGeo = new THREE.BufferGeometry().setFromPoints(measurePts);
+        measureGroup.add(new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xf2c14e })));
+        const mm = Math.round(measurePts[0].distanceTo(measurePts[1]) * 1000);
+        measureBadgeEl = document.createElement('div');
+        measureBadgeEl.className = 'measure-badge';
+        measureBadgeEl.textContent = mm + ' mm';
+        $('labelsOverlay').appendChild(measureBadgeEl);
+      }
+      return;
+    }
+
+    selectPanel(hit ? hit.object.userData.panelRef : null, false);
+  });
+
+  // 16 Toolbar Buttons Wiring
+  $('tabPanels').onclick = () => {
+    sbTab = 'panels';
+    $('tabPanels').classList.add('active');
+    $('tabCats').classList.remove('active');
+    renderSidebar();
+  };
+  $('tabCats').onclick = () => {
+    sbTab = 'cats';
+    $('tabCats').classList.add('active');
+    $('tabPanels').classList.remove('active');
+    renderSidebar();
+  };
+  $('searchBox').oninput = renderSidebar;
+
+  $('tFind').onclick = () => {
+    $('sidebar').classList.toggle('mob-hide');
+    $('searchBox').focus();
+  };
+
+  $('tPull').onclick = () => {
+    pullMode = !pullMode;
+    if (pullMode) { brushMode = false; measureMode = false; $('tBrush').classList.remove('on'); $('tMeasure').classList.remove('on'); }
+    $('tPull').classList.toggle('on', pullMode);
+    setModeHint(pullMode ? 'Chế độ Kéo tấm: giữ chuột và kéo trên 1 tấm để rút ra kiểm tra' : '');
+  };
+
+  $('tHide').onclick = () => {
+    if (!selectedPanel) return;
+    selectedPanel.hidden = true;
+    selectedPanel.node.visible = false;
+    selectPanel(null);
+    updateStatusLine();
+  };
+
+  $('tIsolate').onclick = () => {
+    if (!selectedPanel) return;
+    panels.forEach((p) => {
+      p.hidden = (p !== selectedPanel);
+      p.node.visible = !p.hidden;
+    });
+    updateStatusLine();
+    highlightRows();
+  };
+
+  $('tMeasure').onclick = () => {
+    measureMode = !measureMode;
+    if (measureMode) { pullMode = false; brushMode = false; $('tPull').classList.remove('on'); $('tBrush').classList.remove('on'); }
+    else clearMeasure();
+    $('tMeasure').classList.toggle('on', measureMode);
+    setModeHint(measureMode ? 'Chế độ Đo: chạm 2 điểm bất kỳ trên mô hình để đo kích thước (mm)' : '');
+  };
+
+  $('tHideBack').onclick = () => {
+    hideBack = !hideBack;
+    $('tHideBack').classList.toggle('on', hideBack);
+    panels.forEach((p) => {
+      if (p.panel_role === 'back') { p.hidden = hideBack; p.node.visible = !hideBack; }
+    });
+    updateStatusLine();
+    highlightRows();
+  };
+
+  $('tHideDoor').onclick = () => {
+    hideDoor = !hideDoor;
+    $('tHideDoor').classList.toggle('on', hideDoor);
+    panels.forEach((p) => {
+      if (p.panel_role === 'door') { p.hidden = hideDoor; p.node.visible = !hideDoor; }
+    });
+    updateStatusLine();
+    highlightRows();
+  };
+
+  $('tExplode').onclick = () => {
+    explodeMode = !explodeMode;
+    $('tExplode').classList.toggle('on', explodeMode);
+    $('explodeBar').classList.toggle('hide', !explodeMode);
+    if (explodeMode && +$('explodeRange').value === 0) {
+      $('explodeRange').value = 35;
+      $('explodeVal').textContent = '35%';
+    }
+    applyTransforms();
+  };
+  $('explodeRange').oninput = () => {
+    $('explodeVal').textContent = $('explodeRange').value + '%';
+    applyTransforms();
+  };
+
+  $('tEdgeBand').onclick = () => {
+    showEdgeBand = !showEdgeBand;
+    $('tEdgeBand').classList.toggle('on', showEdgeBand);
+    applyMeshMaterials();
+  };
+
+  $('tConn').onclick = () => {
+    showConn = !showConn;
+    $('tConn').classList.toggle('on', showConn);
+    labelObjects.forEach((o) => { o.visible = showConn; });
+    hardwareObjects.forEach((o) => { o.visible = showConn; });
+    jointMarkers.forEach((m) => { m.visible = showConn; });
+  };
+
+  $('tXray').onclick = () => {
+    xrayMode = !xrayMode;
+    $('tXray').classList.toggle('on', xrayMode);
+    applyMeshMaterials();
+  };
+
+  $('tColor').onclick = () => {
+    colorMode = !colorMode;
+    $('tColor').classList.toggle('on', colorMode);
+    applyMeshMaterials();
+  };
+
+  $('tBrush').onclick = () => {
+    brushMode = !brushMode;
+    if (brushMode) { pullMode = false; measureMode = false; $('tPull').classList.remove('on'); $('tMeasure').classList.remove('on'); }
+    $('tBrush').classList.toggle('on', brushMode);
+    setModeHint(brushMode ? 'Chế độ Quét ẩn: giữ và lướt qua các tấm muốn ẩn nhanh' : '');
+  };
+
+  $('tShowAll').onclick = () => {
+    hideBack = false; hideDoor = false;
+    $('tHideBack').classList.remove('on');
+    $('tHideDoor').classList.remove('on');
+    panels.forEach((p) => { p.hidden = false; p.node.visible = true; });
+    updateStatusLine();
+    highlightRows();
+  };
+
+  $('tReset').onclick = () => {
+    pullMode = false; brushMode = false; measureMode = false; explodeMode = false;
+    hideBack = false; hideDoor = false; xrayMode = false;
+    ['tPull', 'tBrush', 'tMeasure', 'tExplode', 'tHideBack', 'tHideDoor', 'tXray'].forEach((id) => $(id).classList.remove('on'));
+    $('explodeBar').classList.add('hide');
+    $('explodeRange').value = 0; $('explodeVal').textContent = '0%';
+    clearMeasure();
+    setModeHint('');
+    panels.forEach((p) => {
+      p.hidden = false; p.node.visible = true;
+      p.pullVec.set(0, 0, 0);
+    });
+    applyTransforms();
+    selectPanel(null);
+    updateStatusLine();
+    setCameraView('iso');
+  };
+
+  // BOM Modal & Export CSV/PDF
+  function buildBomSummaryFromPanels() {
+    if (activeMeta && activeMeta.summary && Array.isArray(activeMeta.summary.categories)) {
+      return activeMeta.summary;
+    }
+    const cats = new Map();
+    const brds = new Map();
+    const edgs = new Map();
+    let areaTot = 0, edgeTot = 0, doors = 0, drawers = 0, backs = 0;
+    panels.forEach((p) => {
+      if (p.panel_role === 'door') doors++;
+      if (p.panel_role === 'drawer') drawers++;
+      if (p.panel_role === 'back') backs++;
+      const d = p.dims_mm;
+      const a = (d[0] * d[1]) / 1e6;
+      areaTot += a;
+      if (!cats.has(p.category)) cats.set(p.category, { name: p.category, count: 0, area_m2: 0 });
+      cats.get(p.category).count++; cats.get(p.category).area_m2 += a;
+
+      const bk = p.material + '|' + Math.round(d[2]);
+      if (!brds.has(bk)) brds.set(bk, { material: p.material, thickness_mm: Math.round(d[2]), count: 0, area_m2: 0 });
+      brds.get(bk).count++; brds.get(bk).area_m2 += a;
+
+      const eb = p.edge_band || {};
+      const m = ((eb.top ? d[0] : 0) + (eb.bottom ? d[0] : 0) + (eb.left ? d[1] : 0) + (eb.right ? d[1] : 0)) / 1000;
+      if (m > 0) {
+        edgeTot += m;
+        const em = eb.mat || p.material;
+        edgs.set(em, (edgs.get(em) || 0) + m);
+      }
+    });
+    return {
+      total_panels: panels.length,
+      doors_count: doors,
+      drawers_count: drawers,
+      total_area_m2: +areaTot.toFixed(2),
+      total_edge_m: +edgeTot.toFixed(2),
+      categories: Array.from(cats.values()).map((c) => ({ ...c, area_m2: +c.area_m2.toFixed(2) })),
+      boards: Array.from(brds.values()).map((b) => ({ ...b, area_m2: +b.area_m2.toFixed(2), sheets_est: Math.ceil((b.area_m2 * 1.2) / 2.9768) })),
+      edges: Array.from(edgs.entries()).map(([material, meters]) => ({ material, meters: +meters.toFixed(2) })),
+      accessories: []
+    };
+  }
+
+  function openBomModal() {
+    const s = buildBomSummaryFromPanels();
+    $('bomTitle').textContent = 'Bảng kê chi tiết: ' + (activeMeta.title || 'Bản vẽ 3D') + ' – ArtHungNguyen';
+    let html = `
+      <div class="chips">
+        <span class="chip"><b>${s.total_panels || panels.length}</b> tấm ván</span>
+        <span class="chip"><b>${s.categories.length}</b> hạng mục</span>
+        <span class="chip"><b>${s.total_area_m2}</b> m² ván</span>
+        <span class="chip"><b>${s.total_edge_m}</b> md chỉ cạnh</span>
+        <span class="chip"><b>${s.doors_count || 0}</b> cánh · <b>${s.drawers_count || 0}</b> hộc kéo</span>
+      </div>
+      <div class="bom-sec"><h3>1. Danh mục Hạng mục / Tủ</h3>
+        <table class="bom"><tr><th>Hạng mục</th><th class="r">Số tấm</th><th class="r">Diện tích (m²)</th></tr>
+        ${s.categories.map((c) => `<tr><td>${esc(c.name)}</td><td class="r">${c.count}</td><td class="r">${c.area_m2}</td></tr>`).join('')}
+        </table>
+      </div>
+      <div class="bom-sec"><h3>2. Tổng hợp Vật tư Ván (ước theo khổ 1220×2440)</h3>
+        <table class="bom"><tr><th>Mã vật liệu</th><th class="r">Độ dày</th><th class="r">Số tấm</th><th class="r">Diện tích (m²)</th><th class="r">Ước nguyên tấm</th></tr>
+        ${s.boards.map((b) => `<tr><td>${esc(b.material)}</td><td class="r">${b.thickness_mm} mm</td><td class="r">${b.count}</td><td class="r">${b.area_m2}</td><td class="r">${b.sheets_est} tấm</td></tr>`).join('')}
+        </table>
+      </div>
+      <div class="bom-sec"><h3>3. Chỉ dán cạnh</h3>
+        <table class="bom"><tr><th>Loại chỉ</th><th class="r">Tổng mét dài</th></tr>
+        ${s.edges.length ? s.edges.map((e) => `<tr><td>${esc(e.material)}</td><td class="r">${e.meters} md</td></tr>`).join('') : '<tr><td colspan="2">Không phát hiện mặt dán chỉ</td></tr>'}
+        </table>
+      </div>
+      <div class="bom-sec"><h3>4. Danh sách chi tiết từng tấm (${panels.length} tấm)</h3>
+        <table class="bom"><tr><th>Tem</th><th>Tên tấm</th><th>Hạng mục</th><th class="r">D × R × Dày (mm)</th><th>Vật liệu</th></tr>
+        ${panels.map((p) => `<tr><td><b>${p.tem}</b></td><td>${esc(p.name)}</td><td>${esc(p.category)}</td><td class="r">${p.dims_mm.join(' × ')}</td><td>${esc(p.material)}</td></tr>`).join('')}
+        </table>
+      </div>`;
+    $('bomBody').innerHTML = html;
+    $('bomModal').classList.remove('hide');
+  }
+
+  $('tBom').onclick = openBomModal;
+  $('btnOpenBomFromMenu').onclick = () => { $('quickMenu').classList.add('hide'); openBomModal(); };
+  $('btnCloseBom').onclick = () => $('bomModal').classList.add('hide');
+  $('btnPrintBom').onclick = () => window.print();
+  $('btnCsvBom').onclick = () => {
+    const rows = [['So Tem', 'Ten Tam', 'Hang Muc', 'Dai (mm)', 'Rong (mm)', 'Day (mm)', 'Vat Lieu', 'Dan Chi']];
+    panels.forEach((p) => {
+      const eb = p.edge_band || {};
+      const ebCnt = (eb.top ? 1 : 0) + (eb.bottom ? 1 : 0) + (eb.left ? 1 : 0) + (eb.right ? 1 : 0);
+      rows.push([p.tem, p.name, p.category, p.dims_mm[0], p.dims_mm[1], p.dims_mm[2], p.material, ebCnt + ' canh ' + (eb.mat || '')]);
+    });
+    const csv = '\uFEFF' + rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = (activeMeta.title || 'Bang_ke_ArtHungNguyen') + '.csv';
+    a.click();
+  };
+
+  // Quick Menu
+  $('btnQuickMenu').onclick = (e) => { e.stopPropagation(); $('quickMenu').classList.toggle('hide'); };
+  document.addEventListener('click', () => $('quickMenu').classList.add('hide'));
+  $('quickMenu').querySelectorAll('[data-view]').forEach((b) => {
+    b.onclick = () => { setCameraView(b.dataset.view); $('quickMenu').classList.add('hide'); };
+  });
+  $('btnToggleCanvasBg').onclick = () => {
+    const dark = document.body.classList.toggle('dark-canvas');
+    scene.background = new THREE.Color(dark ? 0x14161b : 0xdcdfe4);
+  };
+
+  window.addEventListener('resize', () => {
+    camera.aspect = wrap.clientWidth / Math.max(wrap.clientHeight, 1);
+    camera.updateProjectionMatrix();
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  });
+
+  // Projection loop for 3D [tem] pins in Explode mode & Tape Measure label
+  const pinEls = [];
+  function syncOverlayPins() {
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    if (explodeMode) {
+      while (pinEls.length < panels.length) {
+        const el = document.createElement('div');
+        el.className = 'pin-badge';
+        $('labelsOverlay').appendChild(el);
+        pinEls.push(el);
+      }
+      const box = new THREE.Box3();
+      const pt = new THREE.Vector3();
+      panels.forEach((p, idx) => {
+        const el = pinEls[idx];
+        if (p.hidden) { el.classList.add('hide'); return; }
+        box.setFromObject(p.node);
+        box.getCenter(pt).project(camera);
+        if (pt.z > 1) { el.classList.add('hide'); return; }
+        el.textContent = p.tem;
+        el.classList.remove('hide');
+        el.classList.toggle('sel', p === selectedPanel);
+        el.style.left = ((pt.x * 0.5 + 0.5) * w) + 'px';
+        el.style.top  = ((-pt.y * 0.5 + 0.5) * h) + 'px';
+      });
+    } else {
+      pinEls.forEach((el) => el.classList.add('hide'));
+    }
+
+    if (measureBadgeEl && measurePts.length === 2) {
+      const mid = measurePts[0].clone().add(measurePts[1]).multiplyScalar(0.5).project(camera);
+      measureBadgeEl.style.left = ((mid.x * 0.5 + 0.5) * w) + 'px';
+      measureBadgeEl.style.top  = ((-mid.y * 0.5 + 0.5) * h) + 'px';
+    }
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+    syncOverlayPins();
+  }
+  animate();
+
+  const loader = new THREE.GLTFLoader();
+  if (src.mode === 'urls') {
+    const loadWithFallback = (idx) => {
+      if (idx >= src.urls.length) {
+        showOverlay('Không tải được mô hình', 'Vui lòng thử tải lại trang sau vài giây.');
+        return;
+      }
+      loader.load(src.urls[idx], setupLoadedScene, undefined, () => loadWithFallback(idx + 1));
+    };
+    loadWithFallback(0);
+  } else if (src.mode === 'base64') {
+    const buf = base64ToArrayBuffer(src.base64);
+    loader.parse(buf, '', setupLoadedScene, (err) => {
+      showOverlay('Lỗi đọc mô hình 3D', (err && err.message) || 'Dữ liệu GLB không hợp lệ.');
+    });
+  }
+}
+
+startViewer().catch((err) => {
+  showOverlay('Không tải được trình xem 3D', (err && err.message) || 'Vui lòng kiểm tra kết nối Internet để nạp Three.js.');
+});
+</script>
+</body>
+</html>
